@@ -525,6 +525,7 @@ class TranscriptionService:
                 ),
                 "assigned_segments": assigned_segments,
                 "matched_speaker_count": len(recognized),
+                "voice_matching": getattr(recognized, "diagnostics", None),
             }
         except JobCancelledError:
             self.transcriptions.set_status(transcription_id, "cancelled")

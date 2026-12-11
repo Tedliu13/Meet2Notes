@@ -857,6 +857,11 @@
     const container = document.querySelector("#speaker-results");
     const status = document.querySelector("#speaker-result-status");
     const processing = speakerPanelJob();
+    if (typeof window !== "undefined") {
+      window.Meet2Notes?.renderVoiceMatching?.(
+        [...speakerJobSnapshot.values()], activeTranscriptionId, Boolean(processing),
+      );
+    }
     document.querySelector("#speaker-rebuild-identification").disabled =
       Boolean(activeSpeakerRebuildJobId || processing)
       || !activeTranscriptionId
@@ -2801,7 +2806,24 @@
     } else if (format === "markdown") {
       downloadFile(exportFilename("md"), content, "text/markdown;charset=utf-8");
     } else if (format === "word") {
-      downloadFile(exportFilename("doc"), htmlDocument(draftTitle, content, source === "notes", true), "application/msword;charset=utf-8");
+      const button = document.querySelector("#export-confirm");
+      if (button.disabled) return;
+      button.disabled = true;
+      try {
+        const response = await fetch("/api/exports/docx", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title: draftTitle, content, markdown: source === "notes" }),
+        });
+        if (!response.ok) {
+          const failure = await response.json().catch(() => ({}));
+          throw new Error(typeof failure.detail === "string" ? failure.detail : `HTTP ${response.status}`);
+        }
+        downloadFile(exportFilename("docx"), await response.blob(),
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+      } catch (error) {
+        toast(error.message, "error");
+        return;
+      } finally { button.disabled = false; }
     } else if (format === "pdf") {
       const printWindow = window.open("", "_blank");
       if (!printWindow) {

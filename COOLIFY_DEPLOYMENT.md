@@ -295,7 +295,7 @@ Hosted 設定統計僅管理者可見；會議清單與轉錄頁的各會議檔�
 ## AI 筆記 Word 字體
 
 工具內 AI 筆記匯出 Word 預設微軟正黑體（Microsoft JhengHei），包含標題、內文與表格。
-沿用既有 Word 相容 `.doc`，由開啟文件的電腦提供字體；容器不需安裝或打包此字體。
+匯出為原生 `.docx`，由開啟文件的電腦提供字體；容器不需安裝或打包此字體。
 不新增環境變數、migration、模型或掛載。
 
 ## 重新轉錄與部署中斷後復原
@@ -374,6 +374,31 @@ grep -n -B 8 -A 20 -E 'failed:|Traceback|Cancelled transcribe|Completed transcri
 本功能不修改 mounts：正式遷移後仍為三個 bind、皆 read_only=false：
 `/data/meet2notes/data -> /data`、`/data/meet2notes/models -> /models`、
 `/data/meet2notes/cache -> /cache`；無 host ports、Docker socket 或額外權限。
+
+### 聲紋比對診斷及 DOCX 匯出（2026-12-11）
+
+已知講者名單限制候選人物，不會強制分配姓名或限制講者總數；保留全域辨識開關、
+0.72 預設相似度門檻、候選差距與片段投票規則。每個新工作保存自己的比對診斷，
+包含可用樣本數、匹配數、拒絕原因、可用語音長度與取樣數；不再只能依賴重啟後會
+消失的最後一次引擎狀態。講者頁顯示聲紋辨識摘要、略過／失敗原因；無診斷的舊
+工作不會顯示假的成功結果，也不自動重跑。分群嚴重過多時，請核對實際講者人數
+及分群設定，不能把勾選人數直接當作會議總人數。
+
+工具中的 Word 匯出改為真正 `.docx`，使用 `python-docx` 與 `markdown-it-py`，
+依一般 build 安裝程式依賴，不下載模型或加入 Office 服務。保留標題、清單、表格、
+粗斜體與微軟正黑體（閱讀端需有字型）；可匯出未儲存筆記。外部圖片只保留替代
+文字，不從伺服器抓取圖片。匯出 API 僅產生記憶體內下載內容，所有啟用帳號可用，
+不授予修改會議的權限；匿名及待啟用帳號不得呼叫，跨站寫入保護沿用既有規則。
+
+需管理者部署新版 image（固定舊 image 的 storage-local 不會套用新功能），無新
+migration、runtime variables、secrets 或掛載。先備份，等待進行中工作結束再部署，
+上線後以短音檔驗證聲紋名單與診斷，以含繁體中文／表格的 AI 筆記驗證 Word 開啟。
+SQLite／錄音／聲紋仍採原有每日 7–14 份與異地備份、還原演練政策。
+現有 bind mounts 的 type/source/destination/read_only 依序為：
+`bind /data/meet2notes/data -> /data false`、
+`bind /data/meet2notes/models -> /models false`、
+`bind /data/meet2notes/cache -> /cache false`。
+未新增 host ports、Docker socket、privileged 或 host network。
 
 ## 9. 本次驗證結果（2026-10-05）
 

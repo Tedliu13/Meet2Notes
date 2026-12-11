@@ -146,6 +146,7 @@ class HostedMiddleware:
                 "/api/prompt",
                 "/api/prompt/stream",
                 "/api/rag/search",
+                "/api/exports/docx",
                 "/api/tags",
             }
         ) or path == "/api/auth/logout":

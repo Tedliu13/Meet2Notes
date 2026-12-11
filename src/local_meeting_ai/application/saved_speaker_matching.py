@@ -12,6 +12,7 @@ from local_meeting_ai.domain.protocols import (
     ProgressReporter,
     SpeakerProfileMatcher,
 )
+from local_meeting_ai.domain.voice_matching import SpeakerMatches
 from local_meeting_ai.infrastructure.database.repositories import SpeakerProfileRepository
 
 logger = logging.getLogger(__name__)
@@ -50,7 +51,9 @@ async def match_saved_speakers(
             "Saved voice matching not run: job=%s transcription=%s reason=%s saved=%d samples=%d",
             job_uuid, transcription_id, reason, len(saved), len(usable),
         )
-        return {}
+        return SpeakerMatches({}, {"status": "skipped", "reason": reason,
+                                   "profiles_requested": len(saved), "profiles_usable": len(usable),
+                                   "speakers": len({t.speaker for t in turns}), "matched": 0})
     assert matcher is not None
     logger.info(
         "Saved voice matching started: job=%s transcription=%s saved=%d samples=%d "
@@ -69,4 +72,9 @@ async def match_saved_speakers(
         "Saved voice matching finished: job=%s transcription=%s matched=%d speakers=%d",
         job_uuid, transcription_id, len(matched), len({t.speaker for t in turns}),
     )
-    return matched
+    diagnostics = dict(getattr(matched, "diagnostics", {
+        "status": "completed", "matched": len(matched), "profiles_requested": len(usable),
+        "speakers": len({t.speaker for t in turns}),
+    }))
+    diagnostics.update(candidate_scope="selected" if selected else "all", selected=len(selected))
+    return SpeakerMatches(matched, diagnostics)

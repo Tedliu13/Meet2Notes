@@ -43,6 +43,7 @@ from local_meeting_ai.api.schemas import (
     AudioCaptureSourceResponse,
     AudioSourcesResponse,
     DiarizationStartRequest,
+    DocxExportRequest,
     FindReplaceRequest,
     FindReplaceResponse,
     ImportResponse,
@@ -113,6 +114,18 @@ from local_meeting_ai.paths import default_models_directory, schedule_data_direc
 router = APIRouter(prefix="/api")
 ContainerDependency = Annotated[Container, Depends(get_container)]
 logger = logging.getLogger(__name__)
+
+
+@router.post("/exports/docx")
+def download_docx(payload: DocxExportRequest) -> Response:
+    from local_meeting_ai.application.word_export import WORD_MIME, export_docx
+
+    return Response(
+        content=export_docx(payload.title, payload.content, markdown=payload.markdown),
+        media_type=WORD_MIME,
+        headers={"Content-Disposition": 'attachment; filename="meet2notes.docx"',
+                 "Cache-Control": "no-store"},
+    )
 
 
 @router.get("/mcp/status")

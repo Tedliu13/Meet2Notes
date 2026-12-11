@@ -1196,7 +1196,7 @@ this does not forcibly interrupt native model loading or an active native infere
 AI notes exported with **Utilities → Export Word** use Microsoft JhengHei for
 headings, body text, lists and tables. The font must be available on the computer
 opening the file; otherwise Word substitutes an installed font. This remains the
-existing Word-compatible `.doc` export and needs no server font installation.
+native `.docx` export and needs no server font installation.
 
 Hosted sign-in opens the meeting library (`/meetings`). Registration stays on the
 sign-in page with activation instructions and does not issue a session. Opening
@@ -1252,6 +1252,31 @@ defaults, and requires no new environment variables, models or volumes. Back up
 SQLite and meeting files before deploying. Do not downgrade a database with personal
 formats to an older image: older code does not enforce format ownership. Restore
 an isolated pre-upgrade backup for rollback, preserving any newer production data.
+
+## Saved-voice matching results and Word export
+
+Selecting known participants restricts the candidate voice profiles; it does not
+force speaker assignments or set the diarization speaker count. The existing
+global recognition switch, cosine threshold (default 0.72), runner-up gap and
+fragment agreement checks remain in effect. Each new transcription/diarization
+job retains its matching diagnostics, including usable profiles, matched groups,
+rejected candidates and sampling information. The Speakers tab distinguishes
+matching errors, disabled/skipped recognition, unusable saved samples and
+below-threshold/short-speech outcomes. Historical jobs without these diagnostics
+remain readable. No voice recordings are sent to an external service.
+
+Word export in Tools now downloads a native `.docx` for AI notes or transcripts,
+including the current unsaved notes draft. The application uses `python-docx` and
+`markdown-it-py` installed with its normal dependencies; no models or Office runtime
+are added. Notes retain headings, emphasis, native lists, tables and safe links.
+Exports request Microsoft JhengHei for Latin and East Asian text; the reader needs
+that font installed to avoid substitution. External images are represented by alt
+text rather than downloaded. Markdown/PDF/clipboard exports keep their existing flows.
+An activated signed-in viewer can export without meeting write permission.
+
+These changes need a new application image, but no database migration, secrets,
+environment variables or mounts. Backups/restores keep the existing SQLite/media
+procedure; per-job matching diagnostics are stored with the jobs in `/data/app.db`.
 
 ## License
 

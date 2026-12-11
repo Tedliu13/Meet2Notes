@@ -330,6 +330,7 @@ class DiarizationService:
             "turn_count": len(turns),
             "assigned_segments": assigned,
             "matched_speaker_count": len(recognized),
+            "voice_matching": getattr(recognized, "diagnostics", None),
         }
 
 

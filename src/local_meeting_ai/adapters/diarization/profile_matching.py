@@ -23,6 +23,7 @@ from typing import Any, cast
 from local_meeting_ai.domain.entities import DiarizationSegment
 from local_meeting_ai.domain.errors import CapabilityUnavailableError, JobCancelledError
 from local_meeting_ai.domain.protocols import CancellationCheck, ProgressReporter
+from local_meeting_ai.domain.voice_matching import SpeakerMatches
 from local_meeting_ai.infrastructure.voiceprint_cache import (
     VoiceprintCache,
     file_identity,
@@ -182,6 +183,7 @@ class SherpaOnnxSpeakerProfileMatcher:
             "job_uuid": config.get("_voice_match_job_uuid"),
             "transcription_id": config.get("_voice_match_transcription_id"),
             "embedding_model": self._embedding_name(config),
+            "skipped_profiles": [],
         }
         extractor: Any = None
 
@@ -267,6 +269,9 @@ class SherpaOnnxSpeakerProfileMatcher:
                             known_profiles.append(profile)
                             known_vectors.append(vector)
                         else:
+                            stats["skipped_profiles"].append(
+                                {"profile_id": profile.id, "reason": "no_usable_fragments"},
+                            )
                             logger.warning(
                                 "Saved voice sample unusable: profile_id=%s "
                                 "reason=no_usable_fragments",
@@ -276,6 +281,9 @@ class SherpaOnnxSpeakerProfileMatcher:
                     raise
                 except Exception as error:
                     logger.warning("Skipping saved voice %s: %s", profile.id, error)
+                    stats["skipped_profiles"].append(
+                        {"profile_id": profile.id, "reason": str(error)},
+                    )
             profiles_finished = time.monotonic()
             stats["saved_profiles_seconds"] = profiles_finished - started
             stats["profiles_usable"] = len(known_profiles)
@@ -286,7 +294,7 @@ class SherpaOnnxSpeakerProfileMatcher:
                     len(profiles),
                 )
                 report(1.0, "No usable saved voice samples; keeping speaker labels")
-                return {}
+                return SpeakerMatches({}, stats)
             threshold = float(config.get("profile_match_threshold", 0.72))
             clean = exclusive_ranges(turns)
             speakers = sorted({turn.speaker for turn in turns})
@@ -330,6 +338,8 @@ class SherpaOnnxSpeakerProfileMatcher:
                     candidate = decision.pop("best_profile_index")
                     decision.update(
                         speaker=speaker,
+                        available_speech_ms=sum(b - a for a, b in clean.get(speaker, [])),
+                        sample_windows=len(ranges),
                         candidate_profile_id=(
                             known_profiles[candidate].id if candidate is not None else None
                         ),
@@ -352,7 +362,7 @@ class SherpaOnnxSpeakerProfileMatcher:
             stats["meeting_speakers_seconds"] = time.monotonic() - profiles_finished
             stats.update(status="completed", matched=len(matches))
             report(1.0, f"Voice matching complete · {len(matches)}/{len(speakers)} identified")
-            return matches
+            return SpeakerMatches(matches, stats)
         except JobCancelledError as error:
             failure = error
             stats["status"] = "cancelled"
@@ -360,8 +370,9 @@ class SherpaOnnxSpeakerProfileMatcher:
         except Exception as error:
             failure = error
             stats["status"] = "error"
+            stats["error"] = str(error)
             logger.warning("Saved voice matching skipped: %s", error)
-            return {}
+            return SpeakerMatches({}, stats)
         finally:
             stats["elapsed_seconds"] = round(time.monotonic() - started, 3)
             with self._state_lock:

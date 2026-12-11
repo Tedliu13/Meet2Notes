@@ -134,6 +134,27 @@ def test_warm_matching_reads_no_audio_samples_and_loads_no_model(fixture, monkey
     assert matcher.capability()["last_match"]["cache_hits"] == 10
 
 
+def test_each_match_retains_its_own_diagnostics_after_later_requests(fixture):
+    matcher, _, _, profile, recording, turns = fixture
+    first = matcher._match_sync(recording, turns, [profile], {})
+    second = matcher._match_sync(recording, [DiarizationSegment(0, 500, 0)], [profile], {})
+    assert first.diagnostics["matched"] == 1
+    assert second.diagnostics["matched"] == 0
+    assert second.diagnostics["decisions"][0]["reason"] == "no_usable_fragments"
+    assert first.diagnostics["computed_fragments"] > 0
+
+
+def test_matcher_failure_has_diagnostics(fixture, monkeypatch):
+    matcher, _, _, profile, recording, turns = fixture
+    monkeypatch.setattr(
+        matcher, "_create_extractor", Mock(side_effect=RuntimeError("runtime failed")),
+    )
+    result = matcher._match_sync(recording, turns, [profile], {})
+    assert result == {}
+    assert result.diagnostics["status"] == "no_usable_profiles"
+    assert result.diagnostics["skipped_profiles"][0]["reason"] == "runtime failed"
+
+
 def test_modified_diarization_sample_and_model_invalidate_only_relevant_cache(fixture):
     matcher, _, compute, profile, recording, turns = fixture
     matcher._match_sync(recording, turns, [profile], {})

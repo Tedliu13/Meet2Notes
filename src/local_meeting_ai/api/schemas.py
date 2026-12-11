@@ -7,6 +7,13 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from local_meeting_ai.domain.enums import JobStatus, JobType, MeetingStatus, SourceType
 
 
+class DocxExportRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str = Field(min_length=1, max_length=500)
+    content: str = Field(min_length=1, max_length=1_000_000)
+    markdown: bool = True
+
+
 class MeetingCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

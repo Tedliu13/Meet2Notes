@@ -212,6 +212,7 @@
           <span class="result-status" id="speaker-result-status">Waiting</span>
         </div>
       </header>
+      <p id="speaker-voice-match-status" class="source-guidance" role="status" hidden></p>
       <div class="speaker-results" id="speaker-results"></div>
     </section>
 
@@ -679,6 +680,7 @@
 {% endblock %}
 {% block scripts %}
 <script src="/static/js/tags.js?v={{ asset_version }}" defer></script>
+<script src="/static/js/voice-matching-status.js?v={{ asset_version }}" defer></script>
 <script src="/static/js/transcript.js?v={{ asset_version }}" defer></script>
 <script src="/static/js/post-meeting-assistant.js?v={{ asset_version }}" defer></script>
 {% endblock %}

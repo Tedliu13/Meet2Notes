@@ -163,6 +163,7 @@ def test_registration_requires_administrator_activation_before_any_login(account
         assert conn.execute("SELECT count(*) FROM user_sessions").fetchone()[0] == 0
         assert conn.execute("SELECT active FROM users WHERE username='owner'").fetchone()[0] == 1
     assert client.get("/api/auth/me").status_code == 401
+    assert client.post("/api/exports/docx", json={"title": "T", "content": "x"}).status_code == 401
     assert client.get("/api/meetings", auth=("alice", PASSWORD)).status_code == 401
     assert (
         client.post(
@@ -183,6 +184,9 @@ def test_registration_requires_administrator_activation_before_any_login(account
     assert client.patch(f"/api/users/{pending['id']}", json={"active": True}).status_code == 200
     assert client.post("/api/auth/logout").status_code == 204
     assert login(client, "alice")["id"] == pending["id"]
+    exported = client.post("/api/exports/docx", json={"title": "T", "content": "x"})
+    # An activated viewer can export without meeting write access.
+    assert exported.status_code == 200
 
 
 def test_meeting_owner_managers_and_resource_alias_permissions(account_client):
