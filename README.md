@@ -1255,6 +1255,14 @@ an isolated pre-upgrade backup for rollback, preserving any newer production dat
 
 ## Saved-voice matching results and Word export
 
+Administrators can change **Settings → Speakers → Saved voice similarity threshold**
+from 0 to 1 (default 0.72). This is a cosine-similarity cutoff, not a probability
+or accuracy percentage, and is separate from the clustering threshold. Lowering
+it increases acceptance and mistaken-identity risk; runner-up separation and
+fragment-agreement checks remain required. Changes apply to subsequent matching
+runs, not existing results. Existing voice-vector caches remain usable; no model
+downloads, migration or new environment variables/mounts are needed.
+
 Selecting known participants restricts the candidate voice profiles; it does not
 force speaker assignments or set the diarization speaker count. The existing
 global recognition switch, cosine threshold (default 0.72), runner-up gap and

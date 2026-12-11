@@ -1016,6 +1016,7 @@
     $("#diarization-threads").value = config.num_threads ?? 2;
     $("#diarization-speakers").value = config.num_speakers ?? -1;
     $("#diarization-threshold").value = config.cluster_threshold ?? 0.7;
+    $("#diarization-profile-threshold").value = config.profile_match_threshold ?? 0.72;
     $("#diarization-min-on").value = config.min_duration_on ?? 0.3;
     $("#diarization-min-off").value = config.min_duration_off ?? 0.5;
     $("#diarization-overlap").value =
@@ -2238,6 +2239,7 @@
       num_threads: Number($("#diarization-threads").value),
       num_speakers: Number($("#diarization-speakers").value),
       cluster_threshold: Number($("#diarization-threshold").value),
+      profile_match_threshold: Number($("#diarization-profile-threshold").value),
       min_duration_on: Number($("#diarization-min-on").value),
       min_duration_off: Number($("#diarization-min-off").value),
       minimum_overlap_ratio: Number($("#diarization-overlap").value),

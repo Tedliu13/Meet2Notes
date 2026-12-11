@@ -100,6 +100,14 @@ def test_unknown_and_ambiguous_voices_are_not_forced_to_a_saved_name():
                     [np.array([1., 0.])], 0.72)[0] is None
 
 
+def test_configurable_similarity_threshold_preserves_ambiguity_checks():
+    voice = np.array([0.70, np.sqrt(1 - 0.70 ** 2)])
+    profile = np.array([1., 0.])
+    assert identify([voice], [profile], 0.72)[0] is None
+    assert identify([voice], [profile], 0.65)[0] == 0
+    assert identify([voice], [profile, profile], 0.65)[0] is None
+
+
 @pytest.fixture
 def fixture(tmp_path, monkeypatch):
     matcher = profile_matching.SherpaOnnxSpeakerProfileMatcher(tmp_path / "models")

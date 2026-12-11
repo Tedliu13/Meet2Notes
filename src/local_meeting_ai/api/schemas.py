@@ -306,6 +306,7 @@ class DiarizationPreference(BaseModel):
     min_duration_off: float = Field(default=0.5, ge=0.0, le=10.0)
     minimum_overlap_ratio: float = Field(default=0.15, ge=0.0, le=1.0)
     recognize_saved_speakers: bool = True
+    profile_match_threshold: float = Field(default=0.72, ge=0.0, le=1.0, allow_inf_nan=False)
     pyannote_exclusive: bool = True
     debug: bool = False
     keep_model_loaded: bool = True

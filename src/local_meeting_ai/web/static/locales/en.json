@@ -1,4 +1,7 @@
 {
+  "voice_match.threshold_label": "Saved voice similarity threshold",
+  "voice_match.threshold_help": "Cosine similarity, not recognition accuracy. Higher values are stricter; lower values allow more matches and more mistaken identities. Default: 0.72.",
+  "voice_match.threshold_distinction": "This controls saved-voice matching, not speaker clustering. Candidate separation and fragment agreement are still required.",
   "voice_match.summary": "Saved voices: {profiles} usable profiles; {matched}/{speakers} speaker groups matched. Below threshold: {below}; insufficient speech: {short}.",
   "voice_match.error": "Saved-voice comparison failed. Speaker separation was retained; check the diagnostic report.",
   "voice_match.recognition_disabled": "Saved-speaker recognition is disabled in Settings.",
@@ -188,6 +191,9 @@
   "mcp.status_enabled": "Enabled · desktop clients can use the read-only Meet2Notes tools while this app is running.",
   "mcp.title": "MCP desktop clients",
   "literal": {
+    "Saved voice similarity threshold": "Saved voice similarity threshold",
+    "Cosine similarity, not recognition accuracy. Higher values are stricter; lower values allow more matches and more mistaken identities. Default: 0.72.": "Cosine similarity, not recognition accuracy. Higher values are stricter; lower values allow more matches and more mistaken identities. Default: 0.72.",
+    "This controls saved-voice matching, not speaker clustering. Candidate separation and fragment agreement are still required.": "This controls saved-voice matching, not speaker clustering. Candidate separation and fragment agreement are still required.",
     "帳號：3–80 字元英數、_、.、@ 或 -。密碼至少 12 字元。註冊後須由管理者啟用，才能登入。": "Username: 3–80 letters, numbers, _, ., @ or -. Password: at least 12 characters. Administrator activation is required before sign-in.",
     "Create reusable instructions and sections for your AI meeting notes.": "Create reusable instructions and sections for your AI meeting notes.",
     "Your formats are personal. Generated notes follow the meeting's viewing permissions.": "Your formats are personal. Generated notes follow the meeting's viewing permissions.",

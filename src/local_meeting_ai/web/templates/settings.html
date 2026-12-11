@@ -424,7 +424,13 @@
                 <span class="switch"><input id="diarization-recognize-saved" type="checkbox"><i></i></span>
               </label>
             </div>
-            <p class="engine-compatibility-note" id="diarization-engine-note"></p>
+              <label class="engine-field">
+                <span data-i18n="voice_match.threshold_label">Saved voice similarity threshold</span>
+                <input id="diarization-profile-threshold" type="number" min="0" max="1" step="0.01" value="0.72" required>
+                <small data-i18n="voice_match.threshold_help">Cosine similarity, not recognition accuracy. Higher values are stricter; lower values allow more matches and more mistaken identities. Default: 0.72.</small>
+                <small data-i18n="voice_match.threshold_distinction">This controls saved-voice matching, not speaker clustering. Candidate separation and fragment agreement are still required.</small>
+              </label>
+              <p class="engine-compatibility-note" id="diarization-engine-note"></p>
           </div>
           <details class="advanced-settings">
             <summary><span id="diarization-advanced-title">Advanced Sherpa-ONNX options</span><small id="diarization-advanced-description">Segmentation, embeddings and clustering</small></summary>

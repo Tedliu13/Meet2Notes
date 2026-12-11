@@ -347,12 +347,14 @@ def test_diarization_saved_speaker_recognition_can_be_configured(client: TestCli
     defaults = client.get("/api/settings").json()["diarization"]
     assert defaults["preload_on_start"] is True
     assert defaults["recognize_saved_speakers"] is True
+    assert defaults["profile_match_threshold"] == 0.72
 
     updated = client.put(
         "/api/settings",
         json={
             "diarization": {
                 "recognize_saved_speakers": False,
+                "profile_match_threshold": 0.65,
                 "preload_on_start": False,
             }
         },
@@ -361,6 +363,14 @@ def test_diarization_saved_speaker_recognition_can_be_configured(client: TestCli
     assert updated.status_code == 200
     config = updated.json()["diarization"]
     assert config["recognize_saved_speakers"] is False
+    assert config["profile_match_threshold"] == 0.65
+    assert client.get("/api/settings").json()["diarization"]["profile_match_threshold"] == 0.65
+    for threshold in (-0.01, 1.01, "NaN", "Infinity"):
+        rejected = client.put("/api/settings", json={
+            "diarization": {"profile_match_threshold": threshold},
+        })
+        assert rejected.status_code == 422
+    assert client.get("/api/settings").json()["diarization"]["profile_match_threshold"] == 0.65
     assert config["preload_on_start"] is False
 
 
