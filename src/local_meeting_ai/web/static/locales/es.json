@@ -1,4 +1,9 @@
 {
+  "nf.publish": "Copiar a formatos compartidos",
+  "nf.publish_help": "Al guardar se crea una copia compartida para todos los usuarios activos que hayan iniciado sesión. El formato personal original y los predeterminados no cambian.",
+  "nf.shared_copy_suffix": "copia compartida",
+  "nf.review_personal": "Ver formatos personales de los usuarios",
+  "nf.published": "Copia compartida creada. Se conserva el formato personal original.",
   "voice_match.threshold_label": "Umbral de similitud de voces guardadas",
   "voice_match.threshold_help": "Similitud coseno, no precisión. Un valor mayor es más estricto; uno menor permite más coincidencias y más errores de identidad. Predeterminado: 0.72.",
   "voice_match.threshold_distinction": "Controla la comparación de voces, no la agrupación de hablantes. Se siguen exigiendo separación entre candidatos y acuerdo entre fragmentos.",
@@ -191,6 +196,7 @@
   "mcp.status_enabled": "Activado · los clientes de escritorio pueden usar las herramientas de solo lectura de Meet2Notes mientras la aplicación esté ejecutándose.",
   "mcp.title": "Clientes MCP de escritorio",
   "literal": {
+    "Review users' personal formats": "Ver formatos personales de los usuarios",
     "Saved voice similarity threshold": "Umbral de similitud de voces guardadas",
     "Cosine similarity, not recognition accuracy. Higher values are stricter; lower values allow more matches and more mistaken identities. Default: 0.72.": "Similitud coseno, no precisión. Un valor mayor es más estricto; uno menor permite más coincidencias y más errores de identidad. Predeterminado: 0.72.",
     "This controls saved-voice matching, not speaker clustering. Candidate separation and fragment agreement are still required.": "Controla la comparación de voces, no la agrupación de hablantes. Se siguen exigiendo separación entre candidatos y acuerdo entre fragmentos.",

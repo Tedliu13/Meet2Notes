@@ -1,4 +1,9 @@
 {
+  "nf.publish": "複製到共用格式",
+  "nf.publish_help": "儲存後會建立共用副本，供所有已啟用且登入的使用者使用。原個人格式與預設設定維持不變。",
+  "nf.shared_copy_suffix": "共用副本",
+  "nf.review_personal": "查看使用者自建格式",
+  "nf.published": "已建立共用副本，原個人格式保留。",
   "voice_match.threshold_label": "已儲存聲紋相似度門檻",
   "voice_match.threshold_help": "此為餘弦相似度，不是辨識正確率。數值越高越嚴格；降低後較容易配對，也較容易誤認。預設：0.72。",
   "voice_match.threshold_distinction": "此值用於已儲存聲紋比對，與講者分群門檻不同；仍須通過候選差距與語音片段一致性檢查。",
@@ -191,6 +196,7 @@
   "mcp.status_enabled": "已啟用 · 應用程式運作時，桌面用戶端可使用唯讀 Meet2Notes 工具。",
   "mcp.title": "MCP 桌面用戶端",
   "literal": {
+    "Review users' personal formats": "查看使用者自建格式",
     "Saved voice similarity threshold": "已儲存聲紋相似度門檻",
     "Cosine similarity, not recognition accuracy. Higher values are stricter; lower values allow more matches and more mistaken identities. Default: 0.72.": "此為餘弦相似度，不是辨識正確率。數值越高越嚴格；降低後較容易配對，也較容易誤認。預設：0.72。",
     "This controls saved-voice matching, not speaker clustering. Candidate separation and fragment agreement are still required.": "此值用於已儲存聲紋比對，與講者分群門檻不同；仍須通過候選差距與語音片段一致性檢查。",

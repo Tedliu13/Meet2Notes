@@ -1359,6 +1359,31 @@ def create_summary_template(
     return _summary_template_response(template, access.default().id, access)
 
 
+@router.post(
+    "/summary-templates/{template_id}/shared-copy",
+    response_model=SummaryTemplateResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def copy_personal_template_to_shared(
+    template_id: int,
+    payload: SummaryTemplateWrite,
+    container: ContainerDependency,
+    request: Request,
+) -> SummaryTemplateResponse:
+    access = NoteFormats(container, request)
+    if not access.admin:
+        raise HTTPException(403, "Only administrators can copy formats to the shared library")
+    source = access.get(template_id)
+    if source.owner_id is None:
+        raise HTTPException(409, "This note format is already shared")
+    # The administrator can review/adjust the copy before publishing. Never
+    # change the source ownership, either user's default, or the global default.
+    values = payload.model_dump(exclude={"scope"})
+    values["owner_id"] = None
+    copied = container.summary_templates.create(values)
+    return _summary_template_response(copied, access.default().id, access)
+
+
 @router.put("/summary-templates/{template_id}", response_model=SummaryTemplateResponse)
 def update_summary_template(
     template_id: int,

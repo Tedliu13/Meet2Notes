@@ -219,6 +219,67 @@ def test_desktop_keeps_shared_formats_and_global_default(client):
     assert client.get("/note-formats").status_code == 200
 
 
+def test_admin_can_review_and_publish_independent_shared_copy(hosted):
+    client = hosted
+    register(client, "alice")
+    original = client.post("/api/summary-templates", json=FORMAT).json()
+    client.post(f"/api/summary-templates/{original['id']}/personal-default")
+    # Even the owner cannot publish to the shared library.
+    url = f"/api/summary-templates/{original['id']}/shared-copy"
+    assert client.post(url, json={**FORMAT, "scope": "shared"}).status_code == 403
+    login(client)
+    global_default = client.get("/api/settings").json()["default_summary_template_id"]
+    assert "/note-formats#nf-user-formats" in client.get("/settings").text
+    visible = client.get("/api/summary-templates").json()
+    source = next(item for item in visible if item["id"] == original["id"])
+    assert source["owner_name"] == "alice"
+    assert source["system_prompt"] == FORMAT["system_prompt"]
+    response = client.post(url, json={**FORMAT, "scope": "shared", "name": "Public copy"})
+    assert response.status_code == 201, response.text
+    copy = response.json()
+    assert copy["id"] != original["id"]
+    assert copy["owner_id"] is None and copy["scope"] == "shared"
+    assert copy["sections"] == original["sections"] and not copy["is_builtin"]
+    assert client.get("/api/settings").json()["default_summary_template_id"] == global_default
+    assert (
+        client.put(
+            f"/api/summary-templates/{copy['id']}",
+            json={
+                **FORMAT,
+                "name": "Public copy",
+                "system_prompt": "Public revision",
+            },
+        ).status_code
+        == 200
+    )
+    login(client, "alice")
+    retained = next(
+        item for item in client.get("/api/summary-templates").json() if item["id"] == original["id"]
+    )
+    assert retained["owner_id"] == original["owner_id"]
+    assert retained["system_prompt"] == FORMAT["system_prompt"] and retained["is_default"]
+    register(client, "bob")
+    visible = client.get("/api/summary-templates").json()
+    assert copy["id"] in {item["id"] for item in visible}
+    assert original["id"] not in {item["id"] for item in visible}
+    assert client.post(url, json=FORMAT).status_code == 403
+    assert client.delete(f"/api/summary-templates/{copy['id']}").status_code == 403
+    client.post("/api/auth/logout")
+    assert client.get("/api/summary-templates").status_code == 401
+    assert client.post(url, json=FORMAT).status_code == 401
+
+
+def test_shared_copy_requires_existing_personal_source(hosted):
+    client = hosted
+    login(client)
+    shared = client.get("/api/summary-templates?scope=shared").json()[0]
+    assert (
+        client.post(f"/api/summary-templates/{shared['id']}/shared-copy", json=FORMAT).status_code
+        == 409
+    )
+    assert client.post("/api/summary-templates/999999/shared-copy", json=FORMAT).status_code == 404
+
+
 def test_transcription_api_freezes_personal_default_and_rejects_forged_snapshots(
     hosted, monkeypatch
 ):

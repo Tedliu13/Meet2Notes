@@ -7,6 +7,7 @@
   const sections = document.querySelector("#nf-sections");
   const error = document.querySelector("#nf-error");
   let editingId = null;
+  let sharedCopySource = null;
   let targetSelect = "";
   let busy = false;
   let formats = [];
@@ -29,14 +30,22 @@
     sections.append(row);
   }
 
-  function open(source = null, duplicate = false, selectId = "") {
+  function open(source = null, duplicate = false, selectId = "", sharedCopy = false) {
     if (busy) return;
     form.reset();
     editingId = source && !duplicate ? source.id : null;
+    sharedCopySource = sharedCopy ? source.id : null;
     targetSelect = selectId;
     error.textContent = "";
-    document.querySelector("#nf-editor-title").textContent = t(editingId ? "nf.edit" : "nf.new");
-    form.elements.name.value = source ? source.name + (duplicate ? ` ${t("nf.copy_suffix")}` : "") : "";
+    const titleKey = sharedCopy ? "nf.publish" : editingId ? "nf.edit" : "nf.new";
+    const title = document.querySelector("#nf-editor-title");
+    title.dataset.i18n = titleKey;
+    title.textContent = t(titleKey);
+    const help = document.querySelector("#nf-editor-help");
+    help.dataset.i18n = sharedCopy ? "nf.publish_help" : "nf.editor_help";
+    help.textContent = t(help.dataset.i18n);
+    const suffix = sharedCopy ? "nf.shared_copy_suffix" : "nf.copy_suffix";
+    form.elements.name.value = source ? source.name + (duplicate ? ` ${t(suffix)}` : "") : "";
     form.elements.description.value = source?.description || "";
     form.elements.system_prompt.value = source?.system_prompt || t("nf.default_instruction");
     form.elements.user_prompt_template.value = source?.user_prompt_template || t("nf.default_task");
@@ -52,8 +61,8 @@
     element.className = "button secondary";
     element.textContent = t(label);
     element.addEventListener("click", async () => {
-      if (action === "edit" || action === "duplicate") {
-        open(item, action === "duplicate");
+      if (["edit", "duplicate", "publish"].includes(action)) {
+        open(item, action !== "edit", "", action === "publish");
         return;
       }
       if (action === "delete" && !window.confirm(t("nf.delete_confirm"))) return;
@@ -90,6 +99,9 @@
         actions.className = "nf-actions";
         if (!item.is_default) actions.append(button("nf.set_default", "default", item));
         actions.append(button("nf.duplicate", "duplicate", item));
+        if (document.body.dataset.isAdmin === "true" && item.scope === "personal") {
+          actions.append(button("nf.publish", "publish", item));
+        }
         if (item.can_edit) actions.append(button("nf.edit", "edit", item), button("nf.delete", "delete", item));
         card.append(actions);
         list.append(card);
@@ -126,16 +138,17 @@
     event.preventDefault();
     if (busy) return;
     const payload = Object.fromEntries(["name", "description", "system_prompt", "user_prompt_template"].map((key) => [key, form.elements[key].value.trim()]));
-    payload.scope = "personal";
+    payload.scope = sharedCopySource ? "shared" : "personal";
     payload.sections = [...sections.children].map((row) => Object.fromEntries(["title", "instruction", "format", "item_format"].map((key) => [key, row.querySelector(`[data-nf="${key}"]`).value.trim()])));
     busy = true;
     form.querySelector('[type="submit"]').disabled = true;
     error.textContent = "";
     try {
-      const saved = await api(`/api/summary-templates${editingId ? `/${editingId}` : ""}`, { method: editingId ? "PUT" : "POST", body: JSON.stringify(payload) });
+      const path = sharedCopySource ? `/${sharedCopySource}/shared-copy` : editingId ? `/${editingId}` : "";
+      const saved = await api(`/api/summary-templates${path}`, { method: editingId ? "PUT" : "POST", body: JSON.stringify(payload) });
       dialog.close();
       document.dispatchEvent(new CustomEvent("meet2notes:noteformatcreated", { detail: { id: saved.id, selectId: targetSelect } }));
-      toast(t("nf.saved"), "success");
+      toast(t(sharedCopySource ? "nf.published" : "nf.saved"), "success");
       await refresh();
     } catch (failure) { error.textContent = failure.message; }
     finally { busy = false; form.querySelector('[type="submit"]').disabled = false; }

@@ -1239,6 +1239,13 @@ and can manage all personal formats. Built-ins can be duplicated, but cannot be
 edited or deleted. Personal formats are visible to their owner and administrators;
 the resulting notes remain visible under the shared meeting-library rules.
 
+Administrators can open **Settings → Note formats → Review users' personal
+formats**, or the **Other users' formats** section on the sidebar page. Choose
+**Copy to shared formats**, review the copied instructions/sections, then save.
+The independent shared copy is available to all active, signed-in users; the
+original personal format and personal/global defaults remain unchanged. This
+requires the updated application image, with no additional migration or mounts.
+
 The AI notes rebuild and final-processing dialogs offer **New format** without
 leaving the meeting and select the saved format for that operation. A personal
 default takes precedence over the global default; deleting it restores that

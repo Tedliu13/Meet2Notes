@@ -13,7 +13,7 @@
   <p id="nf-load-status" role="status"></p>
   <h2 data-i18n="nf.mine">My formats</h2><div id="nf-personal" class="nf-cards"></div>
   <h2 data-i18n="nf.shared">Shared formats</h2><div id="nf-shared" class="nf-cards"></div>
-  {% if hosted and request.state.user.is_admin %}<h2 data-i18n="nf.others">Other users' formats</h2><div id="nf-others" class="nf-cards"></div>{% endif %}
+  {% if hosted and request.state.user.is_admin %}<h2 id="nf-user-formats" data-i18n="nf.others">Other users' formats</h2><div id="nf-others" class="nf-cards"></div>{% endif %}
   {% if not hosted or request.state.user.is_admin %}<p><a href="/settings#note-formats" data-i18n="nf.manage_shared">Manage shared formats and the global default in Settings</a></p>{% endif %}
 </section>
 </div>

@@ -1,4 +1,9 @@
 {
+  "nf.publish": "Copy to shared formats",
+  "nf.publish_help": "Saving creates a shared copy available to all activated, signed-in users. The original personal format and defaults stay unchanged.",
+  "nf.shared_copy_suffix": "shared copy",
+  "nf.review_personal": "Review users' personal formats",
+  "nf.published": "Shared copy created. The original personal format was kept.",
   "voice_match.threshold_label": "Saved voice similarity threshold",
   "voice_match.threshold_help": "Cosine similarity, not recognition accuracy. Higher values are stricter; lower values allow more matches and more mistaken identities. Default: 0.72.",
   "voice_match.threshold_distinction": "This controls saved-voice matching, not speaker clustering. Candidate separation and fragment agreement are still required.",
@@ -191,6 +196,7 @@
   "mcp.status_enabled": "Enabled · desktop clients can use the read-only Meet2Notes tools while this app is running.",
   "mcp.title": "MCP desktop clients",
   "literal": {
+    "Review users' personal formats": "Review users' personal formats",
     "Saved voice similarity threshold": "Saved voice similarity threshold",
     "Cosine similarity, not recognition accuracy. Higher values are stricter; lower values allow more matches and more mistaken identities. Default: 0.72.": "Cosine similarity, not recognition accuracy. Higher values are stricter; lower values allow more matches and more mistaken identities. Default: 0.72.",
     "This controls saved-voice matching, not speaker clustering. Candidate separation and fragment agreement are still required.": "This controls saved-voice matching, not speaker clustering. Candidate separation and fragment agreement are still required.",
